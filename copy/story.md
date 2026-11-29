@@ -44,7 +44,7 @@ Kimi Team (Moonshot AI), <a href="https://arxiv.org/abs/2603.15031"><i>Attention
 Depth
 
 ## story.arch.1.body
-Ablations compared 52 layers × 1,536 against 28 × 2,048: within 4B training tokens, the deeper model formed early binding on all three seeds, the wider one on none.
+Ablations compared 52 layers × 1,536 against 28 × 2,048, both with fitted Attention Residuals: within 4B training tokens, the deeper model formed early binding on all three seeds, the wider one on none.
 
 ## story.arch.1.formula
 

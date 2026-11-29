@@ -1,4 +1,4 @@
-<!-- kotodama-tsumugi: plain-text version of https://kotodama.animalabs.ai/ for language models and screen readers. The same words as the page; every note and reference is expanded where it appears, and every figure is described in text from the data it draws. Build 2026-11-18 18:18 UTC. -->
+<!-- kotodama-tsumugi: plain-text version of https://kotodama.animalabs.ai/ for language models and screen readers. The same words as the page; every note and reference is expanded where it appears, and every figure is described in text from the data it draws. Build 2026-11-29 03:35 UTC. -->
 
 **言霊** kotodama — word-spirit: language as a thing with a life of its own
 
@@ -44,7 +44,7 @@ A stack of 72 layers, drawn bottom to top: input layers (19), middle block (20 l
 
 Beside the stack, the four design steps, added one at a time:
 
-1. **Depth**: Ablations compared 52 layers × 1,536 against 28 × 2,048: within 4B training tokens, the deeper model formed early binding on all three seeds, the wider one on none.
+1. **Depth**: Ablations compared 52 layers × 1,536 against 28 × 2,048, both with fitted Attention Residuals: within 4B training tokens, the deeper model formed early binding on all three seeds, the wider one on none.
 
 2. **Attention Residuals**: Typical residual streams give every earlier layer weight 1. Here, weights are learned and depend on the input. Formula: plain: h_l+1 = h_l + f_l(h_l) · here: h_l = Σ_n α_n,l b_n, α_n,l = softmax_n( w_l · RMSNorm(b_n) ) · b_n: the summed outputs of block n · w_l: a learned query for layer l
 
@@ -254,4 +254,4 @@ Companion pages: [the model card](https://huggingface.co/LuxiaSL/kotodama-tsumug
 
 A [plain-text version of this page](https://kotodama.animalabs.ai/index.md), for language models: the same words, with every note expanded and every figure described.
 
-build 2026-11-18 18:18 UTC
+build 2026-11-29 03:35 UTC
