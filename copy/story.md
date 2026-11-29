@@ -296,7 +296,7 @@ human-written Q&amp;A
 ordinary text
 
 ## story.arch.1.video
-Depth was prioritized for serial operations: 52 layers, 1,536 wide. At the same 1.42B parameters, it formed set binding within 4B training tokens on all three seeds; 28 layers × 2,048 did on none.
+Depth was prioritized for serial operations: 52 layers, 1,536 wide. At the same 1.42B parameters, both with fitted Attention Residuals, it formed set binding within 4B training tokens on all three seeds; 28 layers × 2,048 did on none.
 
 ## story.arch.2.video
 Each layer reads a learned, input-dependent mix of prior blocks' outputs instead of a typical running sum (Moonshot AI's Attention Residuals).
