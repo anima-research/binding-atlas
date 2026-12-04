@@ -400,6 +400,7 @@ def main() -> int:
     ap.add_argument("--old", type=Path, help="the previous grid's atlas.json: its human row, and (with --dropped) its cells")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--dropped", type=Path, help="write the one-time diff of the previous grid's cells here")
+    ap.add_argument("--with-fdr", action="store_true", help="attach BH-FDR and Holm-Bonferroni adjusted p-values and badge diagnostics")
     a = ap.parse_args()
     sys.path.insert(0, str(a.bench / "src"))
     old = json.loads((a.old or a.out).read_text())
@@ -442,7 +443,11 @@ def main() -> int:
                                                        r["tokens"] if r["group"] == TRAJECTORY else r["active"], r["label"]))
     cols = [{"id": c.id, "group": c.group, "group_short": GROUP_SHORT[c.group], "label": c.label, "what": c.what, "kind": c.kind, "conds": list(c.conds),
              "headline": c.headline, "flag": c.flag, "free_ok": False} for c in COLS]
-    atlas = {"rows": rows, "cols": cols, "cells": cells, "examples": examples(a.prompts)}
+    atlas: dict[str, Any] = {"rows": rows, "cols": cols, "cells": cells, "examples": examples(a.prompts)}
+    if a.with_fdr:
+        from stats_correction import annotate_grid_cells
+        diag = annotate_grid_cells(cells, in_place=True)
+        atlas["multiple_testing"] = {"alpha": diag["alpha"], "n_tested": diag["n_tested"], "badges": diag["badges"]}
     a.out.write_text(json.dumps(atlas, ensure_ascii=False, separators=(",", ":")))
     msg = f"atlas: {len(rows)} rows, {len(cols)} columns, {len(cells)} cells -> {a.out}"
     if a.dropped:
