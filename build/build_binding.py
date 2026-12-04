@@ -21,6 +21,8 @@ import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from stats_correction import permutation_pvalue
+
 REPO = Path(__file__).resolve().parent.parent
 TARGETS = ["attr", "dialogue", "deixis"]
 N_POS = 72
@@ -31,7 +33,7 @@ def rows(path: Path) -> list[dict]:
         return [json.loads(line) for line in fh if line.strip()]
 
 
-def matrix(path: Path) -> dict:
+def matrix(path: Path, *, include_stats: bool = False) -> dict:
     """{base, set: {d: Δ accuracy, dm: Δ margin, r: mean Δ accuracy of the random sets, rs: their spread, nll?}}"""
     rs = rows(path)
     base = next(r for r in rs if r["condition"] == "base")
@@ -46,11 +48,14 @@ def matrix(path: Path) -> dict:
         c = r["condition"]
         if c == "base" or c.startswith("random:"):
             continue
-        e = {"d": round(r["accuracy"] - base["accuracy"], 4), "dm": round(r["margin"] - base["margin"], 4),
-             "n_neurons": r["n_neurons"]}
+        delta = r["accuracy"] - base["accuracy"]
+        e: dict = {"d": round(delta, 4), "dm": round(r["margin"] - base["margin"], 4),
+                   "n_neurons": r["n_neurons"]}
         if rand.get(c):
             e["r"] = round(statistics.fmean(rand[c]), 4)
             e["rs"] = round(max(abs(v) for v in rand[c]), 4)
+            if include_stats:
+                e["perm"] = permutation_pvalue(delta, rand[c], alternative="two-sided")
         if r.get("nll") is not None:
             e["dnll"] = round(r["nll"] - base["nll"], 5)
         out[c] = e
@@ -108,6 +113,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--inputs", type=Path, default=REPO / "data" / "inputs" / "binding")
     ap.add_argument("--out", type=Path, default=REPO / "data" / "built" / "neurons" / "binding.json")
+    ap.add_argument("--with-stats", action="store_true", help="include permutation p-value / power diagnostics for random controls")
     a = ap.parse_args()
     rd = json.loads((a.inputs / "binding_readouts.json").read_text())
     sets = json.loads((a.inputs / "ablation_sets2.json").read_text())
@@ -129,12 +135,12 @@ def main() -> None:
                       for i, a_ in enumerate(TARGETS) for b_ in TARGETS[i + 1:]}
     out["core28_rule"] = rd["shared_core"]["rule"]
     for f in TARGETS:
-        out["matrix"][f] = matrix(a.inputs / f"ablate2_{f}.jsonl")
+        out["matrix"][f] = matrix(a.inputs / f"ablate2_{f}.jsonl", include_stats=a.with_stats)
         out["peritem"][f] = peritem(a.inputs / f"peritem_{f}.jsonl")
         for kind in ("layers", "split"):
             p = a.inputs / f"pos8_{kind}_{f}.jsonl"
             if p.exists():
-                out["pos8"].setdefault(f, {}).update(matrix(p))
+                out["pos8"].setdefault(f, {}).update(matrix(p, include_stats=a.with_stats))
     if (a.inputs / "suite" / "report.json").exists():
         out["suite"] = suite(a.inputs / "suite")
     tr = a.inputs / "transfer"                                  # the causal sets: own task, leave-one-task-out, random
